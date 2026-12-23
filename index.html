@@ -1089,4 +1089,21 @@ button>.em[data-k=x]{visibility:hidden}
 #vchip{top:calc(var(--t) + 160px)!important}
 #hot .side img{width:36px!important;height:36px!important}
 @media(min-width:700px) and (min-height:450px){#hot{zoom:1.12}}
+
+/* phone held sideways */
+@media(orientation:landscape) and (max-height:500px){
+html body #top span{height:30px;font-size:13px;border-width:2px!important;border-image-width:9px!important}
+html body #full{top:calc(var(--t) + 44px)!important;left:calc(var(--l) + 8px)!important;width:34px;height:34px}
+html body #tod{top:calc(var(--t) + 45px)!important;left:calc(var(--l) + 48px)!important;font-size:12px}
+html body #vchip{top:calc(var(--t) + 45px)!important;left:calc(var(--l) + 160px)!important;font-size:12px;padding:5px 10px}
+html body #side{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:4px!important;top:calc(var(--t) + 44px)!important;right:calc(var(--r) + 8px)!important;left:auto!important;bottom:auto!important;width:58px!important;transform:none!important}
+html body #side button#bag,html body #side button#more,html body #side button#petbtn{flex:none!important;width:58px!important;height:58px!important;min-height:58px!important;background-size:46px 46px!important;font-size:10px!important;line-height:11px!important}
+html body #view [data-d]{width:46px!important;height:46px!important}
+html body #view [data-d="0,-1"]{left:calc(var(--l) + 52px)!important;bottom:calc(var(--b) + 94px)!important}
+html body #view [data-d="-1,0"]{left:calc(var(--l) + 8px)!important;bottom:calc(var(--b) + 50px)!important}
+html body #view [data-d="1,0"]{left:calc(var(--l) + 96px)!important;bottom:calc(var(--b) + 50px)!important}
+html body #view [data-d="0,1"]{left:calc(var(--l) + 52px)!important;bottom:calc(var(--b) + 6px)!important}
+html body #view #go{width:78px!important;height:78px!important;right:calc(var(--r) + 10px)!important;bottom:calc(var(--b) + 10px)!important;font-size:15px}
+html body #hot{zoom:.85;bottom:calc(var(--b) + 8px)}
+}
 </style></body></html>
