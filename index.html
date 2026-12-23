@@ -605,11 +605,6 @@ $('seeds').onclick=toggle('bag');$('shop').onclick=toggle('shop');$('dex').oncli
 $('gear').onclick=()=>!$('win').hidden&&view=='gear'?$('win').hidden=true:gearWin();
 $('more').onclick=()=>{if(!$('win').hidden&&view=='more')return void($('win').hidden=true);view='more';setRm(false);$('title').textContent='More';$('list').innerHTML='';
 [['📖 Fruit Dex','dex']].forEach(([t,id])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>$(id).click();$('list').append(b)});
-const ad=document.createElement('button');ad.textContent='🛠️ Admin: get all';ad.onclick=()=>{
-const size=Math.max(0,sizes.findIndex(v=>v[1]==1)),ids=[0,1,2,3,5,6,7,8,9,10,11,12,13];
-ids.forEach(k=>{const key=k+':0:'+size;S.basket[key]=(S.basket[key]||0)+10;S.bag[k]=(S.bag[k]||0)+99;S.got[k]=Math.max(1,S.got[k]||0);S.un[k]=1});
-Object.keys(TOOLS).forEach(t=>{if(t!='can'&&t!='shovel')S.tools[t]=NEW('t:'+t)&&!SHOPTOOLS.some(v=>v[0]==t)?99:1});
-S.open=36;S.hatchOpen=1;S.out=[];S.cnt={};$('win').hidden=true;save();draw();hotbar();say('Admin: all fruit, seeds and tools added. Plots and egg unlocked.')};$('list').append(ad);
 $('win').hidden=false};
 
 $('rm').onclick=()=>{$('win').hidden=true;setRm(!removing);say(removing?'Shovel: face a plant and press Act to remove it.':'Stopped removing.')};
@@ -1118,4 +1113,58 @@ html body #view [data-d="0,1"]{left:calc(var(--l) + 52px)!important;bottom:calc(
 html body #view #go{width:78px!important;height:78px!important;right:calc(var(--r) + 10px)!important;bottom:calc(var(--b) + 10px)!important;font-size:15px}
 html body #hot{zoom:.85;bottom:calc(var(--b) + 8px)}
 }
-</style><style>body.trading #win{box-sizing:border-box;inset:0!important;margin:0 auto!important;width:100%!important;height:100%!important;max-width:520px!important;max-height:none!important;border-radius:0!important;box-shadow:0 0 0 100vmax rgba(10,20,15,.45)!important;overflow-y:auto;padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))!important}</style></body></html>
+</style><style>body.trading #win{box-sizing:border-box;inset:0!important;margin:0 auto!important;width:100%!important;height:100%!important;max-width:520px!important;max-height:none!important;border-radius:0!important;box-shadow:0 0 0 100vmax rgba(10,20,15,.45)!important;overflow-y:auto;padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))!important}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(()=>{if(!window.supabase)return;
+const db=window.supabase.createClient('https://tuvrhavucxlavxbvxzzp.supabase.co','sb_publishable_MR6F3_W4v2u18efK0VKoiA_ODKcHWku');
+let uid=null,admin=false,ready=false,busy=false,sent='',skyT;
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const reload=(data,at)=>{if(data)put('meadowPatch',JSON.stringify(data));else localStorage.removeItem('meadowPatch');put('pfUser',uid);put('pfAt',at);Storage.prototype.setItem=()=>{};location.reload()};
+async function pull(){const{data,error}=await db.from('saves').select('data,updated_at').eq('user_id',uid).maybeSingle();
+if(error)return say('Cloud save is not available.');
+const other=get('pfUser')&&get('pfUser')!==uid;
+if(data){if(get('pfUser')!==uid||get('pfAt')!==data.updated_at)return reload(data.data,data.updated_at)}
+else{if(other)return reload(null,'');put('pfUser',uid);put('pfAt','')}
+ready=true;push()}
+async function push(){if(!uid||!ready||busy)return;save();const now=get('meadowPatch');if(!now||now===sent)return;busy=true;
+const row={user_id:uid,data:JSON.parse(now),updated_at:new Date().toISOString()},at=get('pfAt');
+const q=at?db.from('saves').update(row).eq('user_id',uid).eq('updated_at',at):db.from('saves').upsert(row);
+const{data,error}=await q.select('updated_at');busy=false;
+if(error)return;if(data.length){put('pfAt',data[0].updated_at);sent=now}else{ready=false;pull()}}
+setInterval(push,10000);document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
+
+const css='position:fixed;z-index:100;left:50%;transform:translateX(-50%);background:#fff6d8;border:3px solid #3b2233;border-radius:12px;padding:12px;font:bold 14px monospace;color:#3b2233;text-align:center;width:min(320px,88vw);box-sizing:border-box';
+const make=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text||'';if(fn)e.onclick=fn;return e};
+function banner(text){const b=make('div',text);b.style.cssText=css+';top:90px;background:#ffd257;pointer-events:none';document.body.append(b);setTimeout(()=>b.remove(),6000)}
+function login(){const box=make('div'),email=make('input'),pass=make('input'),msg=make('div');box.style.cssText=css+';top:18vh;display:grid;gap:8px';
+email.type='email';email.placeholder='Email';pass.type='password';pass.placeholder='Password (6+ characters)';
+for(const i of[email,pass]){i.style.cssText='font:16px monospace;padding:8px;user-select:text;-webkit-user-select:text;min-width:0';i.onkeydown=i.onkeyup=e=>e.stopPropagation()}
+const go=up=>async()=>{msg.textContent='Please wait…';const c={email:email.value.trim(),password:pass.value};
+const{data,error}=await(up?db.auth.signUp(c):db.auth.signInWithPassword(c));
+if(error)msg.textContent=error.message;else if(!data.session)msg.textContent='Check your email to confirm.';else box.remove()};
+box.append(make('div','Pocket Farm account'),email,pass,make('button','Sign in',go(false)),make('button','Create account',go(true)),make('button','Close',()=>box.remove()),msg);document.body.append(box)}
+
+const run={
+announce:p=>banner('📢 '+String(p.text).slice(0,120)),
+weather:p=>{forced=p.sky;const w=WOF[p.sky];S.plots.forEach(x=>x&&x.fr.forEach(q=>q.w=q.w|(1<<(w-1))));clearTimeout(skyT);skyT=setTimeout(()=>forced='',180000);banner('⚡ ADMIN ABUSE: '+p.sky+'! All fruit mutated')},
+coins:p=>{S.coins+=p.n;cheer(p.n);banner('💰 Coin rain: +'+p.n)},
+seeds:p=>{S.bag[p.k]+=p.n;S.un[p.k]=1;banner('🌱 Free '+crops[p.k][0]+' seeds ×'+p.n)},
+merchant:()=>{mGoods=[10,11,12,13];mGoods.forEach(k=>mLeft[k]=3);mBtn.hidden=false;clearTimeout(mLeave);mLeave=setTimeout(()=>{mGoods=[];mBtn.hidden=true},90000);banner('🧳 The merchant has everything!')},
+visitor:()=>{S.v=newVisitor(0);banner('🎩 A Secret visitor arrived!')}};
+db.channel('events').on('postgres_changes',{event:'INSERT',schema:'public',table:'events'},m=>{const f=run[m.new.kind];if(f){f(m.new.payload||{});save();draw()}}).subscribe();
+async function fire(kind,payload={}){const{error}=await db.from('events').insert({kind,payload});say(error?'Failed: '+error.message:'Sent to all players.')}
+function getAll(){
+const size=Math.max(0,sizes.findIndex(v=>v[1]==1)),ids=[0,1,2,3,5,6,7,8,9,10,11,12,13];
+ids.forEach(k=>{const key=k+':0:'+size;S.basket[key]=(S.basket[key]||0)+10;S.bag[k]=(S.bag[k]||0)+99;S.got[k]=Math.max(1,S.got[k]||0);S.un[k]=1});
+Object.keys(TOOLS).forEach(t=>{if(t!='can'&&t!='shovel')S.tools[t]=NEW('t:'+t)&&!SHOPTOOLS.some(v=>v[0]==t)?99:1});
+S.open=36;S.hatchOpen=1;S.out=[];S.cnt={};$('win').hidden=true;save();draw();hotbar();say('Admin: all fruit, seeds and tools added. Plots and egg unlocked.')}
+const acts=[['📢 Announce',()=>{const b=make('div'),i=make('input');b.style.cssText=css+';top:25vh;display:grid;gap:8px';i.style.cssText='font:16px monospace;padding:8px;user-select:text;-webkit-user-select:text';i.onkeydown=i.onkeyup=e=>e.stopPropagation();b.append(i,make('button','Send',()=>{if(i.value)fire('announce',{text:i.value});b.remove()}),make('button','Cancel',()=>b.remove()));document.body.append(b)}],
+['⚡ Storm',()=>fire('weather',{sky:'Storm'})],['🌫️ Fog',()=>fire('weather',{sky:'Fog'})],['💰 Coin rain',()=>fire('coins',{n:100000})],['🌱 Free Sakura',()=>fire('seeds',{k:13,n:5})],['🧳 Merchant',()=>fire('merchant')],['🎩 Secret visitor',()=>fire('visitor')],['🛠️ Get all (me)',getAll]];
+$('more').addEventListener('click',()=>{if($('win').hidden||view!='more')return;
+$('list').append(make('button',uid?'🚪 Sign out':'👤 Sign in',async()=>{$('win').hidden=true;if(!uid)return login();await push();await db.auth.signOut();say('Signed out.')}));
+if(admin)acts.forEach(([t,f])=>$('list').append(make('button',t,f)))});
+db.auth.onAuthStateChange((ev,s)=>setTimeout(async()=>{const id=s?s.user.id:null;if(id===uid)return;uid=id;admin=false;ready=false;sent='';if(!id)return;
+const{data}=await db.from('admins').select('user_id').eq('user_id',id).maybeSingle();admin=!!data;pull()},0));
+})();
+</script>
+</body></html>
