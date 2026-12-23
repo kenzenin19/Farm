@@ -1144,9 +1144,20 @@ const{data,error}=await(up?db.auth.signUp(c):db.auth.signInWithPassword(c));
 if(error)msg.textContent=error.message;else if(!data.session)msg.textContent='Check your email to confirm.';else box.remove()};
 box.append(make('div','Pocket Farm account'),email,pass,make('button','Sign in',go(false)),make('button','Create account',go(true)),make('button','Close',()=>box.remove()),msg);document.body.append(box)}
 
+const eachPlant=fn=>S.plots.forEach(p=>p&&fn(p));
 const run={
+ripen:()=>{eachPlant(p=>{p.fr.forEach(q=>q.t=Math.min(q.t,Date.now()));sync(p)});banner('⏩ ADMIN ABUSE: every plant is ripe!')},
+golden:()=>{eachPlant(p=>{p.fr.forEach(q=>q.m=q.m||1);sync(p)});banner('🌟 ADMIN ABUSE: all fruit turned Golden!')},
+rainbow:()=>{eachPlant(p=>{p.fr.forEach(q=>q.m=2);sync(p)});banner('🌈 ADMIN ABUSE: all fruit turned Rainbow!')},
+mega:()=>{eachPlant(p=>p.fr.forEach(q=>q.w=15));banner('🌪️ ADMIN ABUSE: every weather mutation at once!')},
+boost:()=>{S.spr=Date.now()+600000;banner('💦 Faster growth for 10 minutes!')},
+gifttools:p=>{const names=[];for(const k of p.keys||[]){if(ONCE[k])S.tools[k]=(S.tools[k]||0)+1;else if(k in KEEP_ODDS)S.tools[k]=1;else continue;names.push(TOOLS[k][0])}if(!names.length)return;hotbar();banner('🎁 Free tools: '+names.join(', '))},
+stock:p=>{if(!S.stock)restock();const names=[];for(const k of p.keys||[]){if(!crops[k]||k==4||!(k<S.stock.length))continue;S.stock[k]=k==5?3:5;names.push(crops[k][0])}if(!names.length)return;if(!$('win').hidden&&view=='shop')win('shop');banner('🌱 Now in stock: '+names.join(', '))},
+tools:p=>{const t=onceStock(),names=[];for(const k of p.keys||[]){if(!ONCE[k]&&!(k in KEEP_ODDS))continue;t[k]=ONCE[k]?ONCE[k][3]:1;names.push(TOOLS[k][0])}if(!names.length)return;if(!$('win').hidden&&view=='shop')win('shop');banner('🧰 Now in stock: '+names.join(', '))},
+restock:p=>{S.stock=null;restock();if(p.full){S.stock=S.stock.map((v,k)=>k==4?0:k==5?3:5);const t=onceStock();for(const k in ONCE)t[k]=ONCE[k][3];for(const k in KEEP_ODDS)t[k]=1}if(!$('win').hidden&&view=='shop')win('shop');banner(p.full?'🛒 Everything is in stock at the Seed Shop!':'🛒 The Seed Shop restocked!')},
+clear:()=>{clearTimeout(skyT);forced='';banner('🌤️ Weather is back to normal')},
 announce:p=>banner('📢 '+String(p.text).slice(0,120)),
-weather:p=>{forced=p.sky;const w=WOF[p.sky];S.plots.forEach(x=>x&&x.fr.forEach(q=>q.w=q.w|(1<<(w-1))));clearTimeout(skyT);skyT=setTimeout(()=>forced='',180000);banner('⚡ ADMIN ABUSE: '+p.sky+'! All fruit mutated')},
+weather:p=>{const w=WOF[p.sky];if(!w)return;forced=p.sky;if(p.mutate!==false)S.plots.forEach(x=>x&&x.fr.forEach(q=>q.w=q.w|(1<<(w-1))));clearTimeout(skyT);skyT=setTimeout(()=>forced='',(p.minutes||3)*60000);banner('⚡ ADMIN ABUSE: '+p.sky+'!'+(p.mutate!==false?' All fruit mutated':''))},
 coins:p=>{S.coins+=p.n;cheer(p.n);banner('💰 Coin rain: +'+p.n)},
 seeds:p=>{S.bag[p.k]+=p.n;S.un[p.k]=1;banner('🌱 Free '+crops[p.k][0]+' seeds ×'+p.n)},
 merchant:()=>{mGoods=[10,11,12,13];mGoods.forEach(k=>mLeft[k]=3);mBtn.hidden=false;clearTimeout(mLeave);mLeave=setTimeout(()=>{mGoods=[];mBtn.hidden=true},90000);banner('🧳 The merchant has everything!')},
@@ -1158,11 +1169,37 @@ const size=Math.max(0,sizes.findIndex(v=>v[1]==1)),ids=[0,1,2,3,5,6,7,8,9,10,11,
 ids.forEach(k=>{const key=k+':0:'+size;S.basket[key]=(S.basket[key]||0)+10;S.bag[k]=(S.bag[k]||0)+99;S.got[k]=Math.max(1,S.got[k]||0);S.un[k]=1});
 Object.keys(TOOLS).forEach(t=>{if(t!='can'&&t!='shovel')S.tools[t]=NEW('t:'+t)&&!SHOPTOOLS.some(v=>v[0]==t)?99:1});
 S.open=36;S.hatchOpen=1;S.out=[];S.cnt={};$('win').hidden=true;save();draw();hotbar();say('Admin: all fruit, seeds and tools added. Plots and egg unlocked.')}
-const acts=[['📢 Announce',()=>{const b=make('div'),i=make('input');b.style.cssText=css+';top:25vh;display:grid;gap:8px';i.style.cssText='font:16px monospace;padding:8px;user-select:text;-webkit-user-select:text';i.onkeydown=i.onkeyup=e=>e.stopPropagation();b.append(i,make('button','Send',()=>{if(i.value)fire('announce',{text:i.value});b.remove()}),make('button','Cancel',()=>b.remove()));document.body.append(b)}],
-['⚡ Storm',()=>fire('weather',{sky:'Storm'})],['🌫️ Fog',()=>fire('weather',{sky:'Fog'})],['💰 Coin rain',()=>fire('coins',{n:100000})],['🌱 Free Sakura',()=>fire('seeds',{k:13,n:5})],['🧳 Merchant',()=>fire('merchant')],['🎩 Secret visitor',()=>fire('visitor')],['🛠️ Get all (me)',getAll]];
+function form(title,fields,send){const b=make('div');b.style.cssText=css+';top:22vh;display:grid;gap:8px';b.append(make('div',title),...fields);
+for(const i of fields){i.style.cssText='font:16px monospace;padding:8px;min-width:0;user-select:text;-webkit-user-select:text';i.onkeydown=i.onkeyup=e=>e.stopPropagation()}
+b.append(make('button','Send to all',()=>{if(send()!==false)b.remove()}),make('button','Cancel',()=>b.remove()));document.body.append(b)}
+const num=(value,max)=>{const i=make('input');i.type='number';i.min=1;i.max=max;i.value=value;return i};
+const whole=(i,max)=>{const n=Math.floor(Number(i.value));if(n>=1&&n<=max)return n;say('Enter a number from 1 to '+max+'.');return 0};
+function giftSeeds(){const sel=make('select'),n=num(5,99);crops.forEach((c,k)=>{if(k==4)return;const o=make('option',c[0]);o.value=k;sel.append(o)});
+form('Gift seeds',[sel,n],()=>{const q=whole(n,99);if(!q)return false;fire('seeds',{k:Number(sel.value),n:q})})}
+function giftCoins(){const n=num(1000,10000000);form('Gift coins',[n],()=>{const q=whole(n,10000000);if(!q)return false;fire('coins',{n:q})})}
+function picker(title,items,kind){const b=make('div'),list=make('div'),boxes=[];b.style.cssText=css+';top:12vh;display:grid;gap:8px';list.style.cssText='max-height:50vh;overflow-y:auto;text-align:left;display:grid;gap:6px';
+items.forEach(([k,name])=>{const row=make('label'),c=make('input');c.type='checkbox';c.value=k;row.append(c,' '+name);boxes.push(c);list.append(row)});
+b.append(make('div',title),list,make('button','Select all',()=>boxes.forEach(c=>c.checked=true)),make('button','Send to all',()=>{const keys=boxes.filter(c=>c.checked).map(c=>c.value);if(!keys.length)return say('Pick at least one.');fire(kind,{keys});b.remove()}),make('button','Cancel',()=>b.remove()));document.body.append(b)}
+const pickTools=()=>picker('Restock which tools?',toolList(),'tools');
+const pickSeeds=()=>picker('Restock which seeds?',crops.map((c,k)=>[k,c[0]]).filter(([k])=>k!=4&&k<(S.stock||[]).length),'stock');
+function pickWeather(){const sel=make('select'),n=num(3,60),row=make('label'),c=make('input');c.type='checkbox';c.checked=true;row.append(c,' Mutate all fruit now');
+[...Object.keys(WOF),'Clear'].forEach(w=>{const o=make('option',w=='Clear'?'Clear (back to normal)':w);o.value=w;sel.append(o)});
+form('Weather and minutes',[sel,n,row],()=>{if(sel.value=='Clear'){fire('clear');return}const minutes=whole(n,60);if(!minutes)return false;fire('weather',{sky:sel.value,minutes,mutate:c.checked})})}
+const toolList=()=>[...new Set([...Object.keys(KEEP_ODDS),...Object.keys(ONCE)])].map(k=>[k,TOOLS[k][0]]);
+const groups=[
+['Shop',[['🛒 Restock all',()=>fire('restock')],['📦 Fill everything',()=>fire('restock',{full:true})],['🥕 Pick seeds',pickSeeds],['🧰 Pick tools',pickTools]]],
+['Weather',[['🌦️ Set weather',pickWeather],['🌪️ All mutations',()=>fire('mega')]]],
+['Farms',[['⏩ Ripen all',()=>fire('ripen')],['💦 Growth boost',()=>fire('boost')],['🌟 All Golden',()=>fire('golden')],['🌈 All Rainbow',()=>fire('rainbow')]]],
+['Gifts',[['🌱 Seeds',giftSeeds],['🪙 Coins',giftCoins],['🎁 Tools',()=>picker('Gift which tools?',toolList(),'gifttools')],['💰 Coin rain',()=>fire('coins',{n:100000})],['🌸 Free Sakura',()=>fire('seeds',{k:13,n:5})]]],
+['Events',[['📢 Announce',announce],['🧳 Merchant',()=>fire('merchant')],['🎩 Secret visitor',()=>fire('visitor')]]],
+['Just me',[['🛠️ Get all',getAll]]]];
+function panel(){$('win').hidden=true;const b=make('div');b.style.cssText=css+';top:5vh;max-height:88vh;overflow-y:auto;display:grid;gap:6px';b.append(make('div','👑 Admin panel'));
+for(const[title,list]of groups){const h=make('div',title),g=make('div');h.style.cssText='text-align:left;margin-top:6px';g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px';list.forEach(([t,f])=>g.append(make('button',t,()=>{b.remove();f()})));b.append(h,g)}
+b.append(make('button','Close',()=>b.remove()));document.body.append(b)}
+function announce(){const i=make('input');form('Announcement',[i],()=>{if(!i.value)return false;fire('announce',{text:i.value})})}
 $('more').addEventListener('click',()=>{if($('win').hidden||view!='more')return;
 $('list').append(make('button',uid?'🚪 Sign out':'👤 Sign in',async()=>{$('win').hidden=true;if(!uid)return login();await push();await db.auth.signOut();say('Signed out.')}));
-if(admin)acts.forEach(([t,f])=>$('list').append(make('button',t,f)))});
+if(admin)$('list').append(make('button','👑 Admin panel',panel))});
 db.auth.onAuthStateChange((ev,s)=>setTimeout(async()=>{const id=s?s.user.id:null;if(id===uid)return;uid=id;admin=false;ready=false;sent='';if(!id)return;
 const{data}=await db.from('admins').select('user_id').eq('user_id',id).maybeSingle();admin=!!data;pull()},0));
 })();
