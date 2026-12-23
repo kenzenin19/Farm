@@ -365,7 +365,7 @@ function bear(p){const now=Date.now();if(p.fr.some(q=>q.t<=now))p.grown=true;if(
 while(p.fr.length<counts[p.k][1])p.fr.push({t:Math.max(now,...p.fr.map(q=>q.t))+crops[p.k][5]*1000*(.4+Math.random()*1.2),s:rollSize(),m:roll((p.luck>now?2/3:1/3)*(p.boost||1))});
 // fruit that starts while an effect is active gets its chance too
 for(const k of['fert','wand'])if(p[k]>now)lucky(p.fr[p.fr.length-1],k)}
-function draw(){visit();const now=Date.now(),dt=now-last;last=now;sprinkle(dt,now);const boost=(sky()=='Rain'?1:0)+(S.spr>now?.5:0)+(window.PF?PF[0]:0);S.plots.forEach(p=>{if(p){if(p.wet&&!(p.wetT>now))p.wet=false;p.fr.forEach(q=>{if(q.t>now)q.t-=dt*(boost+(p.wet?.5:0));const w=WOF[sky()];if(w&&!(q.w&(1<<(w-1)))&&Math.random()<Math.min(dt,1000)*.00000035){q.w=q.w|(1<<(w-1));if(now>(window.wxNote||0)){window.wxNote=now+8000;say('Your '+crops[p.k][0]+' became '+WM[w][0].trim()+'!')}}});bear(p);sync(p);if(![0,2,5,6,11].includes(p.k)&&p.end>now)p.fr.forEach((q,j)=>q.t=p.end+j*500)}});if(restock()){save();say(S.stock[5]?'Rare! Fire pepper seed is in the Seed Shop!':'The Seed Shop restocked!')}const rt=document.querySelector('.restock');if(rt)rt.textContent='New stock in '+clock();if(view=='shop'&&!$('win').hidden&&$('list').dataset.s!=S.next)win('shop');
+function draw(){visit();const now=Date.now(),dt=now-last;last=now;sprinkle(dt,now);const boost=(sky()=='Rain'?1:0)+(S.spr>now?.5:0)+(window.PF?PF[0]:0);S.plots.forEach(p=>{if(p){if(p.wet&&!(p.wetT>now))p.wet=false;p.fr.forEach(q=>{if(q.t>now)q.t-=dt*(boost+(p.wet?.5:0));const w=WOF[sky()];if(w&&!(q.w&(1<<(w-1)))&&Math.random()<Math.min(dt,1000)*.00000035){q.w=q.w|(1<<(w-1));if(now>(window.wxNote||0)){window.wxNote=now+8000;say('Your '+crops[p.k][0]+' became '+WM[w][0].trim()+'!')}}});bear(p);sync(p);if(![0,2,5,6,11].includes(p.k)&&p.end>now)p.fr.forEach((q,j)=>q.t=p.end+j*500)}});if(restock()){save();say(S.stock[5]?'Rare! Fire pepper seed is in the Seed Shop!':'The Seed Shop restocked!')}const rt=document.querySelector('.restock');if(rt)rt.textContent='Coins: '+short(S.coins)+' · New stock in '+clock();if(view=='shop'&&!$('win').hidden&&$('list').dataset.s!=S.next)win('shop');
 $('top').innerHTML=[ic('coin')+short(S.coins),ic('bag')+Object.values(S.basket).reduce((a,b)=>a+b,0),(sky()=='Normal'?'⛅ ':sky()=='Fog'?'🌫️ ':ic({Sunny:'sun',Rain:'rain',Storm:'storm'}[sky()]))+sky()+(S.spr>now?' 💦':''),ic('cart')+clock()].map(t=>'<span>'+t+'</span>').join('');
 hotbar();if(!$('sell').dataset.a){$('sell').dataset.a=1;$('sell').innerHTML=ic('bag')+'Inventory'}
 const h='<img src="'+fruits[seed]+'" alt="">Seeds ×'+S.bag[seed],key=seed+':'+S.bag[seed];if($('seeds').dataset.k!=key){$('seeds').dataset.k=key;$('seeds').innerHTML=h}
@@ -579,7 +579,7 @@ function toolShop(){SHOPTOOLS.forEach(([k,c,d])=>toolCard(k,c,d,false));for(cons
 function win(v){view=v;setRm(false);$('title').textContent=v=='shop'?'Seed Shop · '+S.coins+' coins':v=='bag'?'Your seeds':'Fruit Dex';$('list').innerHTML='';$('list').dataset.s=S.next;
 if(v=='shop'){const tabs=el('div','','shoptabs');[['seeds','Seeds'],['tools','Tools']].forEach(([id,t])=>{const b=el('button',t,'',()=>{shopTab=id;win('shop')});b.setAttribute('aria-pressed',shopTab==id);if(shopTab==id)b.style.background='#9be15d';tabs.append(b)});$('list').append(tabs);
 $('title').textContent=(shopTab=='tools'?'Tool Shop':'Seed Shop')+' · '+S.coins+' coins';if(shopTab=='tools'){toolShop();$('win').hidden=false;return}}
-if(v=='shop'){const rt=document.createElement('div');rt.className='restock';rt.textContent='New stock in '+clock();$('list').append(rt)}
+if(v=='shop'){const rt=document.createElement('div');rt.className='restock';rt.textContent='Coins: '+short(S.coins)+' · New stock in '+clock();$('list').append(rt)}
 if(v=='bag'){crops.forEach((c,k)=>{if(k==4)return;if(!S.bag[k])return;const b=document.createElement('button'),img=new Image(),name=document.createElement('b'),n=document.createElement('span');
 b.className='card'+(k==seed?' picked':'');img.src=D[k];img.alt='';name.textContent=c[0];n.textContent='×'+S.bag[k];b.append(img,name,n);
 b.onclick=()=>{seed=k;hand=null;$('win').hidden=true;say(c[0]+' ready. Walk to empty soil.');draw()};$('list').append(b)});
@@ -891,7 +891,7 @@ const trading=!$('win').hidden&&(view=='shop'||view=='sell');document.body.class
 if(trading)vend=places.find(p=>p.npc==(view=='shop'?'seller':'buyer'));
 vz=calm.matches?+trading:Math.max(0,Math.min(1,vz+(trading?dt:-dt)/.45));
 let zm=z,ax=W/2,ay=Hh/2,camFx=cx,camFy=cy;
-if(vz&&vend){const ev=vz*vz*(3-2*vz),top=56/k,bottom=($('win').hidden&&vend.bottom)||(vend.bottom=($('win').getBoundingClientRect().top-cv.getBoundingClientRect().top)/k-6);
+if(0){const ev=vz*vz*(3-2*vz),top=56/k,bottom=($('win').hidden&&vend.bottom)||(vend.bottom=($('win').getBoundingClientRect().top-cv.getBoundingClientRect().top)/k-6);
 // frame the stall, the vendor and your player together, centred, with only a gentle zoom
 // your player stays exactly where they stand; from in front of the stall, the menu's top edge leaves just their head showing
 const stall=places.find(p=>!p.npc&&p.id==vend.id),vx=vend.x*32+16,sx=stall.x*32+16,
@@ -1108,4 +1108,4 @@ html body #view [data-d="0,1"]{left:calc(var(--l) + 52px)!important;bottom:calc(
 html body #view #go{width:78px!important;height:78px!important;right:calc(var(--r) + 10px)!important;bottom:calc(var(--b) + 10px)!important;font-size:15px}
 html body #hot{zoom:.85;bottom:calc(var(--b) + 8px)}
 }
-</style></body></html>
+</style><style>body.trading #win{box-sizing:border-box;inset:0!important;margin:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;overflow-y:auto;padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))!important}@media(orientation:landscape){body.trading #list{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important}}</style></body></html>
