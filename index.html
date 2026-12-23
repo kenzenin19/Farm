@@ -605,6 +605,11 @@ $('seeds').onclick=toggle('bag');$('shop').onclick=toggle('shop');$('dex').oncli
 $('gear').onclick=()=>!$('win').hidden&&view=='gear'?$('win').hidden=true:gearWin();
 $('more').onclick=()=>{if(!$('win').hidden&&view=='more')return void($('win').hidden=true);view='more';setRm(false);$('title').textContent='More';$('list').innerHTML='';
 [['📖 Fruit Dex','dex']].forEach(([t,id])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>$(id).click();$('list').append(b)});
+const ad=document.createElement('button');ad.textContent='🛠️ Admin: get all';ad.onclick=()=>{
+const size=Math.max(0,sizes.findIndex(v=>v[1]==1)),ids=[0,1,2,3,5,6,7,8,9,10,11,12,13];
+ids.forEach(k=>{const key=k+':0:'+size;S.basket[key]=(S.basket[key]||0)+10;S.bag[k]=(S.bag[k]||0)+99;S.got[k]=Math.max(1,S.got[k]||0);S.un[k]=1});
+Object.keys(TOOLS).forEach(t=>{if(t!='can'&&t!='shovel')S.tools[t]=NEW('t:'+t)&&!SHOPTOOLS.some(v=>v[0]==t)?99:1});
+S.open=36;S.hatchOpen=1;S.out=[];S.cnt={};$('win').hidden=true;save();draw();hotbar();say('Admin: all fruit, seeds and tools added. Plots and egg unlocked.')};$('list').append(ad);
 $('win').hidden=false};
 
 $('rm').onclick=()=>{$('win').hidden=true;setRm(!removing);say(removing?'Shovel: face a plant and press Act to remove it.':'Stopped removing.')};
