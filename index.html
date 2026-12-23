@@ -770,7 +770,7 @@ const im=set[1][n-1],sig=zi+':'+n+':'+ripe.slice(0,n).map(q=>q.m+'.'+(q.w||0));i
 const box=$('zfruit');box.textContent='';centres(im,p.k,n).forEach(([x,y],j)=>{const q=ripe[j],b=document.createElement('button');b.style.left=x*100+'%';b.style.top=y*100+'%';
 // labels sit under the fruit, one line per mutation, each in that mutation's colour
 const tags=document.createElement('span');tags.className='tags';
-[...WL(q.w).map(v=>[WM[v][0],WM[v][3],'']),...(q.m?[[muts[q.m][0],MC[q.m],q.m==2?'rainbow':'']]:[])].forEach(([text,color,cls])=>{const l=document.createElement('span');l.textContent=text.trim();l.style.color=color;l.className=cls;tags.append(l)});b.append(tags);b.setAttribute('aria-label','Pick '+wname(q.w)+muts[q.m][0]+crops[p.k][0]);
+[...WL(q.w).map(v=>[WM[v][0],WM[v][3],'']),...(q.m?[[muts[q.m][0],MC[q.m],q.m==2?'rainbow':'']]:[])].forEach(([text,color,cls])=>{const l=document.createElement('span');l.textContent=text.trim();l.style.color=color;l.className=cls;tags.append(l)});const cost=document.createElement('span');cost.textContent=coinsFor(p.k+':'+q.m+':'+q.s+(q.w?':'+q.w:''),1)+' coins';cost.style.color='#ffe45c';tags.append(cost);b.append(tags);b.setAttribute('aria-label','Pick '+wname(q.w)+muts[q.m][0]+crops[p.k][0]);
 b.onclick=()=>{if(!p.fr.includes(q))return;tap(zi,q);$('zmsg').textContent=$('msg').textContent;zsig='';renderZoom()};box.append(b)})}
 $('zclose').onclick=closeZoom;addEventListener('keydown',e=>{if(e.key=='Escape')closeZoom()});
 // recolor mutated fruit on the baked sprite
@@ -941,6 +941,8 @@ if(zi<0&&!vz&&(find(spots)>=0||find(places)>=0||S.v&&find([VP])>=0)){g.strokeSty
 if(e<.3)list.push({x:pos.x,y:pos.y,key:pos.y,draw:()=>{const px=Math.round(pos.x*96)/3-8,py=Math.round(pos.y*96)/3-14,bob=(held||me.x!=pos.x||me.y!=pos.y)&&(walked*2|0)%2==0?-1:0;
 window.drawPet&&drawPet(g,pos,false);if(dir==3)drawHeld(g,px,py,dir,bob);g.drawImage(H,(held||me.x!=pos.x||me.y!=pos.y?[0,1,2,1][(walked*2|0)%4]:1)*144,dir*144,144,144,Math.round(pos.x*96)/3-8,Math.round(pos.y*96)/3-14,48,48);if(dir!=3)drawHeld(g,px,py,dir,bob);window.drawPet&&drawPet(g,pos,true)}});
 crop.forEach(c=>{if(list.some(o=>o.y<c.y-.5&&o.y>c.y-2&&Math.abs(o.x-c.x)<1))list.push({key:c.y-.5,draw:c.art})});
+// trees below the farmer or a slime are painted again over them
+{const near=list.filter(o=>o.x!==undefined);trees.forEach(([x,y])=>{if(near.some(o=>o.y<y&&o.y>y-4&&Math.abs(o.x-x)<2.5))list.push({key:y,draw:()=>{if(!TREES.every(i=>i.naturalWidth))return;g.imageSmoothingEnabled=true;g.drawImage(TREES[((x*7+y*13)%5+5)%2],x*32+16-19.5,y*32-26,39,58);g.imageSmoothingEnabled=false}})})}
 // anyone standing behind a stall is covered by it
 places.forEach((p,n)=>{if(list.some(o=>o.y<p.y&&o.y>p.y-3&&Math.abs(o.x-p.x)<2))list.push({key:p.y,draw:()=>{stallArt(p,n);signArt(p)}})});
 list.sort((a,b)=>a.key-b.key).forEach(o=>o.draw())}
