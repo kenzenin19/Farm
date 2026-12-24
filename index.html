@@ -753,7 +753,7 @@ window.canSprinkle=(x,y)=>!!map[y]&&!!map[y][x]&&!'RWOF'.includes(map[y][x])&&!s
 const find=list=>{const at=(x,y)=>list.findIndex(s=>(s.x??s[0])==x&&(s.y??s[1])==y);return at(me.x+V[dir][0],me.y+V[dir][1])};
 function move(dx,dy){if(!$('zoom').hidden||!$('win').hidden||pos.x!=me.x||pos.y!=me.y)return;dir=dy>0?0:dx<0?1:dx>0?2:3;
 const x=me.x+dx,y=me.y+dy;if('RWOF'.includes(map[y][x])||places.some(p=>p.x==x&&p.y==y)||spots.some(s=>s[0]==x&&s[1]==y))return;me={x,y}}
-function act(){if(!$('zoom').hidden||!$('win').hidden||!eggBox.hidden)return;const p=find(places);if(p>=0)return places[p].id=='egg'?openEgg():places[p].id=='merchant'?mOpen():places[p].id=='shop'?win('shop'):basketWin(true);if(/^t:sp\d/.test(holding()))return useOnce(0,holding().slice(2));const i=find(spots);if(i<0)return say('Face a soil plot, the shop or the sell box.');const pl=S.plots[i];if(!removing&&i<S.open&&pl&&Date.now()>=pl.end&&!NEW(holding()))return openZoom(i);tap(i)}
+function act(){if(!$('zoom').hidden||!$('win').hidden||!eggBox.hidden)return;const p=find(places);if(p>=0)return places[p].id=='egg'?openEgg():places[p].id=='merchant'?mOpen():places[p].id=='shop'?win('shop'):basketWin(true);if(/^t:sp\d/.test(holding()))return useOnce(0,holding().slice(2));const i=find(spots);if(i<0)return say('Face a soil plot, the shop or the sell box.');const pl=S.plots[i];if(!removing&&i<S.open&&pl&&Date.now()>=pl.end&&(!NEW(holding())||/^t:(zoom|finder)$/.test(holding())))return openZoom(i);tap(i)}
 // close-up picking: every fruit keeps its own slot on the plant
 const SLOTS=[[30,34],[68,30],[50,52],[24,64],[74,62],[50,78]];
 let zi=-1,zsig='',ztimer,ze=0,zt=0;
