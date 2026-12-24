@@ -1128,13 +1128,11 @@ window.cloudStrike=(px,py)=>{const now=Date.now(),x=Math.floor(px/32),y=Math.flo
 if(Math.abs(me.x-x)<=1&&Math.abs(me.y-y)<=1&&Math.random()<.5){stun=now+slime()[0];held=null;say('Zap! The storm cloud stunned you.')}
 if(Math.random()<.4){const at=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[x+a,y+b]).find(([a,b])=>walk(a,b));
 if(at)drops.push({x:at[0],y:at[1],v:4+Math.floor(Math.random()*7),coin:1,img:coinImg,f:1,w:48,h:48,end:now+9000})}};
-window.coinArt=(x,y,n,now)=>{n=Math.max(0,Math.min(1,n));const still=calm.matches,cy=y+(still?0:Math.sin(now/160+x)*2),w=still?1:.55+.45*Math.abs(Math.cos(now/320+x));
-g.save();g.translate(x,cy);
-const r=13+9*n,gl=g.createRadialGradient(0,0,4,0,0,r);gl.addColorStop(0,'rgba(255,230,90,'+(.15+.75*n)+')');gl.addColorStop(1,'rgba(255,230,90,0)');g.fillStyle=gl;g.fillRect(-r,-r,r*2,r*2);
-g.scale(w,1);const disc=(rad,c)=>{g.fillStyle=c;g.beginPath();g.arc(0,0,rad,0,7);g.fill()};
-disc(9,'#3b2233');disc(7.5,'hsl('+(36+14*n)+','+(70+30*n)+'%,'+(36+22*n)+'%)');disc(5.5,'hsl('+(42+12*n)+',100%,'+(50+28*n)+'%)');
-g.fillStyle='hsl(36,80%,'+(34+18*n)+'%)';g.fillRect(-1.5,-3.5,3,7);g.fillStyle='rgba(255,255,255,'+(.4+.6*n)+')';g.fillRect(-4,-4,2,3);g.restore();
-if(!still&&n>.5){const q=(now+x*9)%800/400;if(q<1){const a=Math.sin(q*Math.PI)*6;g.fillStyle='#fff';g.fillRect(x+7-a,cy-7.6,a*2,1.2);g.fillRect(x+6.4,cy-7-a,1.2,a*2)}}};
+window.coinArt=(x,y,n,now)=>{const still=calm.matches,cy=y+(still?0:Math.sin(now/150)*2),u=still?.5:.5+.5*Math.sin(now/260),gl=g.createRadialGradient(x,cy,6,x,cy,25);
+gl.addColorStop(0,'rgba(255,236,110,'+(.7+.3*u)+')');gl.addColorStop(1,'rgba(255,230,90,0)');g.fillStyle=gl;g.fillRect(x-25,cy-25,50,50);
+g.save();g.translate(x,cy);g.rotate(still?0:now/1400);g.fillStyle='rgba(255,246,170,'+(.3+.25*u)+')';for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.beginPath();g.moveTo(-2.5,0);g.lineTo(0,-(i%2?19:24));g.lineTo(2.5,0);g.fill()}g.restore();
+if(coinImg.naturalWidth)g.drawImage(coinImg,x-12,cy-12,24,24);
+for(const[dx,dy,off]of[[7,-8,0],[-8,6,450]]){const q=((now+off)%900)/450;if(q<1&&!still){const r=Math.sin(q*Math.PI)*8,sx=x+dx,sy=cy+dy;g.fillStyle='#fff';g.fillRect(sx-r,sy-.8,r*2,1.6);g.fillRect(sx-.8,sy-r,1.6,r*2)}}};
 window.evDraw=()=>{const now=Date.now();step(now);
 
 for(const k of live){const x=k.x*32,y=k.y*32,w=k.w*32,h=k.h*32;
