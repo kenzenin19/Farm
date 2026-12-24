@@ -1482,4 +1482,42 @@ const wait=setInterval(()=>{const t=document.getElementById('tscr');if(t&&!t.cla
 #news button{flex:none;width:100%;min-height:44px;border:3px solid #3b2233;border-radius:10px;background:#ffd257;color:#3b2233;font:bold 16px monospace}
 @media(orientation:landscape){#news .nc{max-width:min(640px,100%)}}
 </style>
+<style>
+#tut{position:fixed;z-index:9000;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 56px);width:min(330px,calc(100vw - 100px));box-sizing:border-box;padding:8px 10px;background:#fff4d6;color:#3b2233;border:3px solid #3b2233;border-radius:12px;font:12px/1.35 monospace}
+#tut b{display:block;font-size:14px}#tut div{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+#tut button{min-height:32px;padding:0 10px;border:2px solid #3b2233;border-radius:8px;background:#ffd257;color:#3b2233;font:bold 12px monospace}
+.tutglow{outline:4px solid #ffe600!important;outline-offset:3px;animation:tutg .7s infinite alternate}
+@keyframes tutg{to{outline-color:#ff7a00}}@media(prefers-reduced-motion:reduce){.tutglow{animation:none}}
+</style>
+<script>
+(()=>{const K='pfTut',sum=o=>Object.values(o||{}).reduce((a,n)=>a+(+n||0),0),planted=()=>S.plots.filter(Boolean).length;
+const get=()=>{try{return localStorage.getItem(K)}catch(e){return null}},put=()=>{try{localStorage.setItem(K,'1')}catch(e){}};
+// title, how to, button to highlight, done check (b = values when the step began)
+const STEPS=[
+['Welcome to Pocket Farm','Let’s grow your first crop.','',null],
+['Walk around','Drag the round joystick to move your farmer.','#joy',b=>Math.abs(me.x-b.x)+Math.abs(me.y-b.y)>=2],
+['Plant it','You start with free seeds. Pick them under Seeds, face an empty soil plot, and tap Plant.','#hot .sl.seeds',b=>planted()>b.plots],
+['Water it','Face your plant with the watering can selected and tap Water.','#hot .sl.tools',()=>S.plots.some(p=>p&&p.wet)],
+['Harvest','Wait for the timer, face the plant, tap Pick, then choose the fruit.','#go',()=>sum(S.basket)>0],
+['Sell your fruit','Walk to the Sell stall, tap the green button, and sell.','#go',b=>S.coins>b.coins&&sum(S.basket)<b.fruit],
+['Buy more seeds','Walk to the Shop stall, tap the green button, and buy a seed.','#go',b=>sum(S.bag)>b.bag],
+['You’re a farmer now','Use your coins for more seeds and new plots. Replay this from More.','',null]];
+let i=-1,base,box,lit;
+const unlit=()=>{lit&&lit.classList.remove('tutglow');lit=null};
+const stop=()=>{put();unlit();box&&box.remove();box=null;i=-1};
+function show(n){if(n>=STEPS.length)return stop();i=n;base={x:me.x,y:me.y,bag:sum(S.bag),plots:planted(),coins:S.coins,fruit:sum(S.basket)};
+const[t,d,,done]=STEPS[n];if(!box){box=document.createElement('section');box.id='tut';box.setAttribute('aria-live','polite');document.body.append(box)}
+box.innerHTML='<b></b><span></span><div><button></button><button></button></div>';box.querySelector('b').textContent=t;box.querySelector('span').textContent=d;
+const[skip,next]=box.querySelectorAll('button');skip.textContent='Skip tutorial';skip.onclick=stop;skip.hidden=n==STEPS.length-1;
+next.textContent=n==0?'Start':n==STEPS.length-1?'Finish':'Skip step';next.onclick=()=>show(n+1)}
+const fresh=()=>S.open<=6&&!planted()&&!sum(S.basket)&&!sum(S.got);
+const ready=()=>!document.getElementById('tscr')&&!document.getElementById('news');
+let checked=false;
+setInterval(()=>{if(!ready())return;
+if(!checked){checked=true;if(!get()){if(fresh())show(0);else put()}}
+if(i<0)return;const[,,sel,done]=STEPS[i];if(done&&done(base))return show(i+1);
+const el=sel&&document.querySelector(sel);if(el!==lit){unlit();if(el){el.classList.add('tutglow');lit=el}}},300);
+document.getElementById('more').addEventListener('click',()=>{const w=document.getElementById('win');if(w.hidden)return;const b=document.createElement('button');b.textContent='🎓 Tutorial';b.onclick=()=>{w.hidden=true;show(0)};document.getElementById('list').append(b)});
+})();
+</script>
 </body></html>
