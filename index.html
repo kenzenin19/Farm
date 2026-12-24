@@ -726,9 +726,9 @@ E('stage').insertAdjacentHTML('beforeend','<img id="lock" alt="Locked" hidden sr
 E('stage').insertAdjacentHTML('beforeend','<b style="position:absolute;left:50%;bottom:8px;translate:-50% 0;z-index:3;white-space:nowrap;background:#fff4d6;border:3px solid #3b2230;border-radius:20px;padding:3px 14px;font-size:14px">🥚 Egg price: '+EGG_COST+' coins</b>');
 const drawEgg=p=>{if(!standIm.naturalWidth)return;const w=60,h=w*standIm.height/standIm.width;g.save();if(!S.hatchOpen)g.filter='brightness(.3)';g.drawImage(standIm,p.x*32+16-w/2,p.y*32+34-h,w,h);g.restore();if(!S.hatchOpen&&lockIm.naturalWidth)g.drawImage(lockIm,p.x*32+9,p.y*32+26-h/2,14,16)};
 // the equipped slime hops along behind the farmer
-const sheets=ART.s.map(u=>Object.assign(new Image(),{src:u}));let petAt=0;
+const sheets=ART.s.map(u=>Object.assign(new Image(),{src:u}));sheets.push(new Image(),new Image(),new Image());let petAt=0;
 const wander={};
-window.EVSHEET=(i,im)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');for(let r=0;r<4;r++)for(let f=0;f<4;f++)x.drawImage(im,f*48,r*45,48,45,f*64+8,r*64+14,48,45);sheets[i+1]=Object.assign(new Image(),{src:c.toDataURL()});const one=document.createElement('canvas');one.width=one.height=64;one.getContext('2d').drawImage(c,0,0,64,64,0,0,64,64);ART.i[i+1]=one.toDataURL()};
+window.EVSHEET=(i,im)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');for(let r=0;r<4;r++)for(let f=0;f<4;f++)x.drawImage(im,f*48,r*45,48,45,f*64+8,r*64+14,48,45);sheets[i+1].src=c.toDataURL();const one=document.createElement('canvas');one.width=one.height=64;one.getContext('2d').drawImage(c,0,0,64,64,0,0,64,64);ART.i[i+1]=one.toDataURL()};
 window.roamers=()=>{const now=performance.now(),xs=spots.map(v=>v[0]),ys=spots.map(v=>v[1]),x0=Math.min(...xs)-1,x1=Math.max(...xs)+1,y0=Math.min(...ys)-1,y1=Math.max(...ys)+1,rnd=(a,b)=>a+Math.random()*(b-a);
 return S.eq.map(pet).filter(q=>q.farm).map(({u:i,k:kind})=>{const r=wander[i]||(wander[i]={x:rnd(x0,x1),y:rnd(y0,y1),wait:now+rnd(0,2000),row:0,at:now});const dt=Math.min(.05,(now-r.at)/1000);r.at=now;let moving=false;
 if(now>r.wait){if(r.tx===undefined){r.tx=Math.max(x0,Math.min(x1,r.x+rnd(-3,3)));r.ty=Math.max(y0,Math.min(y1,r.y+rnd(-3,3)))}
