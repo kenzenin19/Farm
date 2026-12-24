@@ -391,7 +391,7 @@ row('','Sprinkler, 60 coins: faster growth for 5 minutes',()=>{if(S.spr>Date.now
 row('','Daily quest: pick 10 fruit ('+Math.min(S.q.n,10)+'/10), reward 50 coins');$('win').hidden=false}
 // grown perennials keep adding fruit, one at a time, up to their maximum
 function bear(p){const now=Date.now();if(p.fr.some(q=>q.t<=now))p.grown=true;if(!p.grown||![0,2,5,6,11,14,15,16,17,18,20].includes(p.k))return;
-while(p.fr.length<counts[p.k][1])p.fr.push({t:Math.max(now,...p.fr.map(q=>q.t))+(p.k==0?15+Math.random()*5:p.k==6?22+Math.random()*10:p.k==2?35+Math.random()*15:crops[p.k][5]*(.4+Math.random()*1.2))*1000,s:rollSize(),m:roll((p.luck>now?2/3:1/3)*(p.boost||1))});
+while(p.fr.length<counts[p.k][1])p.fr.push({t:Math.max(now,...p.fr.map(q=>q.t))+(p.k==0?15+Math.random()*5:p.k==6?22+Math.random()*10:p.k==2?35+Math.random()*15:crops[p.k][5]*(.4+Math.random()*1.2))*1000,s:rollSize(),m:roll((p.luck>now?2/3:1/3)*(p.boost||1)),r:1});
 // fruit that starts while an effect is active gets its chance too
 for(const k of['fert','wand'])if(p[k]>now)lucky(p.fr[p.fr.length-1],k)}
 function draw(){const now=Date.now(),dt=now-last;last=now;sprinkle(dt,now);const boost=(sky()=='Rain'?1:0)+(S.spr>now?.5:0)+(window.PF?PF[0]:0);S.plots.forEach(p=>{if(p){if(p.wet&&!(p.wetT>now))p.wet=false;p.fr.forEach(q=>{if(q.t>now)q.t-=dt*(boost+(p.wet?.5:0)+(p.spd?Math.max(0,Math.min(now,p.spd)-(now-dt))/Math.max(1,dt)*(speedMult(p.k)-1):0));const w=WOF[sky()];if(w&&!(q.w&(1<<(w-1)))&&Math.random()<Math.min(dt,1000)*(w==4?1e-9:.00000035*harder(q))){q.w=q.w|(1<<(w-1));if(now>(window.wxNote||0)){window.wxNote=now+8000;say('Your '+crops[p.k][0]+' became '+WM[w][0].trim()+'!')}}});bear(p);sync(p);if(![0,2,5,6,11,14,15,16,17,18,20].includes(p.k)&&p.end>now)p.fr.forEach((q,j)=>q.t=p.end+j*500)}});if(restock()){save();say(S.stock[5]?'Rare! Fire pepper seed is in the Seed Shop!':'The Seed Shop restocked!')}const rt=document.querySelector('.restock');if(rt)rt.textContent='Coins: '+short(S.coins)+' · New stock in '+clock();if(view=='shop'&&!$('win').hidden&&$('list').dataset.s!=S.next)win('shop');
@@ -451,7 +451,7 @@ const onceStock=()=>{const id=S.next+':3';if(S.ostAt!==id){S.ostAt=id;S.ost={};f
 Object.assign(ONCE,{fert:['Fertilizer',150,.5,2,'small chance of fruit mutations on one plant for 3 minutes','🌱'],wand:['Weather wand',500,.25,1,'small chance of weather mutations on one plant for 3 minutes','✨']});
 // sprinklers: radius in tiles, extra growth speed, regrow mutation multiplier; each lasts 5 minutes
 const SPK={sp1:[1.6,.5,1],sp2:[2.5,1,1.5],sp3:[3.5,1.5,2]},sprImg={};
-Object.assign(ONCE,{sp1:['Basic Sprinkler',1000,.6,3,'small circle, +50% growth for 5 minutes'],sp2:['Super Sprinkler',8000,.25,2,'medium circle, 2x growth and 1.5x regrow mutations for 5 minutes'],sp3:['Master Sprinkler',60000,.06,1,'big circle, 2.5x growth and 2x regrow mutations for 5 minutes']});
+Object.assign(ONCE,{sp1:['Basic Sprinkler',1000,.6,3,'small circle, +50% growth and 2x regrow speed for 5 minutes'],sp2:['Super Sprinkler',8000,.25,2,'medium circle, 2x growth, 3x regrow speed and 1.5x regrow mutations for 5 minutes'],sp3:['Master Sprinkler',60000,.06,1,'big circle, 2.5x growth, 4x regrow speed and 2x regrow mutations for 5 minutes']});
 // tool balance: [price, stock chance per restock, most in stock]
 const TIER={rain:[1500,.5,2],fert:[1000,.25,1],sp1:[3000,.4,2],magnet:[8000,.2,1],speed:[5000,.1,1],spray:[10000,.12,1],wand:[15000,.08,1],sp2:[30000,.08,1],seal:[100000,.03,1],sp3:[150000,.02,1],dust:[1000000,.01,1]};
 for(const k in TIER)if(ONCE[k])ONCE[k].splice(1,3,...TIER[k]);
@@ -484,7 +484,7 @@ const row=art.a.length>1?dir:0,[ax,ay]=art.a[row],size=art.a.length>1?64:56,lift
 x=SPOTS[i][0]*32+16-ax*size,y=SPOTS[i][1]*32+16-lift-ay*size;
 g.save();g.imageSmoothingEnabled=false;g.drawImage(art.im,Math.floor(t*6)*96,row*96,96,96,x,y,size,size);g.restore()}}
 function sprinkle(dt,now){S.sprk=(S.sprk||[]).filter(v=>v.end>now);if(!window.SPOTS)return;
-S.sprk=S.sprk.filter(v=>{if(!SPOTS.some(s=>s[0]==v.x&&s[1]==v.y))return true;S.tools[v.k]=(S.tools[v.k]||0)+1;save();hotbar();return false});S.plots.forEach((p,i)=>{if(!p)return;let add=0,mut=1;const[x,y]=SPOTS[i];S.sprk.forEach(v=>{const[r,a,m]=SPK[v.k];if(Math.hypot(x-v.x,y-v.y)<=r){add=Math.max(add,a);mut=Math.max(mut,m)}});p.boost=mut;p.spk=Math.max(0,...S.sprk.filter(v=>Math.hypot(x-v.x,y-v.y)<=SPK[v.k][0]).map(v=>v.end));if(!add)return;p.fr.forEach(q=>{if(q.t>now)q.t-=dt*add});sync(p)})}
+S.sprk=S.sprk.filter(v=>{if(!SPOTS.some(s=>s[0]==v.x&&s[1]==v.y))return true;S.tools[v.k]=(S.tools[v.k]||0)+1;save();hotbar();return false});S.plots.forEach((p,i)=>{if(!p)return;let mut=1;const hit=[];const[x,y]=SPOTS[i];S.sprk.forEach(v=>{const[r,a,m]=SPK[v.k];if(Math.hypot(x-v.x,y-v.y)<=r){hit.push(a);mut=Math.max(mut,m)}});p.boost=mut;p.spk=Math.max(0,...S.sprk.filter(v=>Math.hypot(x-v.x,y-v.y)<=SPK[v.k][0]).map(v=>v.end));if(!hit.length)return;hit.sort((a,b)=>b-a);const stack=n=>hit.reduce((t,a,j)=>t+(1+n*a)/2**j,0)-1,add=stack(1),re=stack(2);p.fr.forEach(q=>{if(q.t>now)q.t-=dt*(q.r?re:add)});sync(p)})}
 const NOSPK='Move so you face empty ground. Sprinklers cannot go on soil or plants.';
 function useOnce(i,k){if(!S.tools[k])return say('You have none left.');if(SPK[k]){const c=window.facing();if(!window.canSprinkle(c.x,c.y))return say(NOSPK)}const p=S.plots[i];
 ask('Use 1 '+ONCE[k][0]+'? '+ONCE[k][4][0].toUpperCase()+ONCE[k][4].slice(1)+'. You have '+S.tools[k]+'.',null,[['Yes, use',()=>{if(S.plots[i]===p)doOnce(i,k)}]])}
@@ -937,7 +937,7 @@ function abDraw(){const now=performance.now();if(AB.end&&Date.now()>AB.end+8000)
 AB.drops=AB.drops.filter(d=>{const fall=Math.max(0,1-(now-d.born)/600);if(!fall&&Math.abs(pos.x-d.x)<.6&&Math.abs(pos.y-d.y)<.6){abCollect(d);return false}
 const x=d.x*32+16,y=d.y*32+20-fall*fall*160+(fall?0:Math.sin(now/250+d.x+d.y)*2);g.save();g.fillStyle='rgba(20,15,30,.25)';g.beginPath();g.ellipse(x,d.y*32+28,8,3,0,0,7);g.fill();g.textAlign='center';g.textBaseline='middle';
 const art=abImg(AB_ART[d.type]||AB_ART.coin);
-if(d.type=='coin'){if(art.complete&&art.naturalWidth)g.drawImage(art,Math.floor(now/110+d.x)%4*64,0,64,64,x-10,y-10,20,20)}
+if(d.type=='coin'){coinArt(x,y,Math.log10(AB.value||500)/5,Date.now())}
 else if(d.type=='seed'){const im=abImg(D[d.k]);if(im.complete&&im.naturalWidth)g.drawImage(im,x-10,y-10,20,20)}
 else if(d.type!='fruit'){const z=24;if(art.complete&&art.naturalWidth)g.drawImage(art,x-z/2,y-z/2,z,z)}
 if(d.type=='fruit'||d.type=='star'){const im=abImg(FS[d.k][d.type=='fruit'?d.m:0]),z=d.type=='fruit'?20:10,ox=d.type=='fruit'?0:7;if(im.complete&&im.naturalWidth){const q=z/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*q,h=im.naturalHeight*q;g.drawImage(im,x+ox-w/2,y+ox-h/2,w,h)}}
@@ -1122,12 +1122,19 @@ window.cloudStrike=(px,py)=>{const now=Date.now(),x=Math.floor(px/32),y=Math.flo
 if(Math.abs(me.x-x)<=1&&Math.abs(me.y-y)<=1&&Math.random()<.5){stun=now+slime()[0];held=null;say('Zap! The storm cloud stunned you.')}
 if(Math.random()<.4){const at=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[x+a,y+b]).find(([a,b])=>walk(a,b));
 if(at)drops.push({x:at[0],y:at[1],v:4+Math.floor(Math.random()*7),coin:1,img:coinImg,f:1,w:48,h:48,end:now+9000})}};
+window.coinArt=(x,y,n,now)=>{n=Math.max(0,Math.min(1,n));const still=calm.matches,cy=y+(still?0:Math.sin(now/160+x)*2),w=still?1:.55+.45*Math.abs(Math.cos(now/320+x));
+g.save();g.translate(x,cy);
+const r=13+9*n,gl=g.createRadialGradient(0,0,4,0,0,r);gl.addColorStop(0,'rgba(255,230,90,'+(.15+.75*n)+')');gl.addColorStop(1,'rgba(255,230,90,0)');g.fillStyle=gl;g.fillRect(-r,-r,r*2,r*2);
+g.scale(w,1);const disc=(rad,c)=>{g.fillStyle=c;g.beginPath();g.arc(0,0,rad,0,7);g.fill()};
+disc(9,'#3b2233');disc(7.5,'hsl('+(36+14*n)+','+(70+30*n)+'%,'+(36+22*n)+'%)');disc(5.5,'hsl('+(42+12*n)+',100%,'+(50+28*n)+'%)');
+g.fillStyle='hsl(36,80%,'+(34+18*n)+'%)';g.fillRect(-1.5,-3.5,3,7);g.fillStyle='rgba(255,255,255,'+(.4+.6*n)+')';g.fillRect(-4,-4,2,3);g.restore();
+if(!still&&n>.5){const q=(now+x*9)%800/400;if(q<1){const a=Math.sin(q*Math.PI)*6;g.fillStyle='#fff';g.fillRect(x+7-a,cy-7.6,a*2,1.2);g.fillRect(x+6.4,cy-7-a,1.2,a*2)}}};
 window.evDraw=()=>{const now=Date.now();step(now);
 
 for(const k of live){const x=k.x*32,y=k.y*32,w=k.w*32,h=k.h*32;
  if(now<k.at){const f=1-(k.at-now)/k.warn;g.fillStyle='rgba(255,40,40,'+(.15+.25*f)+')';g.strokeStyle='#ff2a2a';g.lineWidth=2;g.beginPath();k.ultra?g.rect(x,y,w,h):g.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,7);g.fill();g.stroke()}
  else{g.strokeStyle='#fff7a8';g.lineWidth=k.w*2+1;g.beginPath();let px=x+w/2,py=y+h/2-220;g.moveTo(px,py);for(let i=1;i<=6;i++)g.lineTo(x+w/2+(i<6?(i%2?9:-9):0),py+i*220/6);g.stroke()}}
-for(const d of drops)if(d.end-now>1000||now%200<100){if(d.img&&d.img.naturalWidth)g.drawImage(d.img,Math.floor(now/150)%d.f*d.w,0,d.w,d.h,d.x*32+16-d.w/4,d.y*32+30-d.h/2,d.w/2,d.h/2);else{const cx=d.x*32+16,cy=d.y*32+16+Math.sin(now/150)*2,u=calm.matches?.5:.5+.5*Math.sin(now/260),gl=g.createRadialGradient(cx,cy,6,cx,cy,25);
+for(const d of drops)if(d.end-now>1000||now%200<100){if(d.coin)coinArt(d.x*32+16,d.y*32+18,(d.v-4)/6,now);else if(d.img&&d.img.naturalWidth)g.drawImage(d.img,Math.floor(now/150)%d.f*d.w,0,d.w,d.h,d.x*32+16-d.w/4,d.y*32+30-d.h/2,d.w/2,d.h/2);else{const cx=d.x*32+16,cy=d.y*32+16+Math.sin(now/150)*2,u=calm.matches?.5:.5+.5*Math.sin(now/260),gl=g.createRadialGradient(cx,cy,6,cx,cy,25);
 gl.addColorStop(0,'rgba(255,236,110,'+(.7+.3*u)+')');gl.addColorStop(1,'rgba(255,230,90,0)');g.fillStyle=gl;g.fillRect(cx-25,cy-25,50,50);
 g.save();g.translate(cx,cy);g.rotate(calm.matches?0:now/1400);g.fillStyle='rgba(255,246,170,'+(.3+.25*u)+')';for(let n=0;n<8;n++){g.rotate(Math.PI/4);g.beginPath();g.moveTo(-2.5,0);g.lineTo(0,-(n%2?19:24));g.lineTo(2.5,0);g.fill()}g.restore();g.drawImage(tok,cx-12,cy-12,24,24);
 for(const[dx,dy,off]of[[7,-8,0],[-8,6,450]]){const q=((now+off)%900)/450;if(q<1&&!calm.matches){const r=Math.sin(q*Math.PI)*8,sx=cx+dx,sy=cy+dy;g.fillStyle='#fff';g.fillRect(sx-r,sy-.8,r*2,1.6);g.fillRect(sx-.8,sy-r,1.6,r*2)}}}}
@@ -1412,7 +1419,7 @@ golden:()=>{eachPlant(p=>{p.fr.forEach(q=>q.m=q.m||1);sync(p)});banner('🌟 ADM
 rainbow:()=>{eachPlant(p=>{p.fr.forEach(q=>q.m=2);sync(p)});banner('🌈 ADMIN ABUSE: all fruit turned Rainbow!')},
 mega:()=>{eachPlant(p=>p.fr.forEach(q=>q.w|=15));banner('🌪️ ADMIN ABUSE: every weather mutation at once!')},
 boost:()=>{S.spr=Date.now()+600000;banner('💦 Faster growth for 10 minutes!')},
-gifttools:p=>{const names=[];for(const k of p.keys||[]){if(ONCE[k])S.tools[k]=(S.tools[k]||0)+1;else if(k in KEEP_ODDS)S.tools[k]=1;else continue;names.push(TOOLS[k][0])}if(!names.length)return;hotbar();banner('🎁 Free tools: '+names.join(', '))},
+gifttools:p=>{const names=[];for(const k of p.keys||[]){if(ONCE[k])S.tools[k]=(S.tools[k]||0)+1;else if(k in KEEP_ODDS)S.tools[k]=1;else if(k=='rod')S.rods=(S.rods||0)+1;else if(k=='zoom'||k=='finder'){S.tools[k]=1;(S.vs=S.vs||{})[k=='zoom'?8:9]=1}else continue;names.push(k=='rod'?'Lightning Rod':TOOLS[k][0])}if(!names.length)return;hotbar();banner('🎁 Free tools: '+names.join(', '))},
 stock:p=>{if(!S.stock)restock();const names=[];for(const k of p.keys||[]){if(!crops[k]||k==4||OFF.includes(k)||!(k<S.stock.length))continue;S.stock[k]=k==5?3:5;names.push(crops[k][0])}if(!names.length)return;if(!$('win').hidden&&view=='shop')win('shop');banner('🌱 Now in stock: '+names.join(', '))},
 tools:p=>{const t=onceStock(),names=[];for(const k of p.keys||[]){if(!ONCE[k]&&!(k in KEEP_ODDS))continue;t[k]=ONCE[k]?ONCE[k][3]:1;names.push(TOOLS[k][0])}if(!names.length)return;if(!$('win').hidden&&view=='shop')win('shop');banner('🧰 Now in stock: '+names.join(', '))},
 restock:p=>{S.stock=null;restock();if(p.full){S.stock=S.stock.map((v,k)=>k==4||OFF.includes(k)?0:k==5?3:5);const t=onceStock();for(const k in ONCE)t[k]=ONCE[k][3];for(const k in KEEP_ODDS)t[k]=1}if(!$('win').hidden&&view=='shop')win('shop');banner(p.full?'🛒 Everything is in stock at the Seed Shop!':'🛒 The Seed Shop restocked!')},
@@ -1430,12 +1437,15 @@ merchant:p=>{const it=p&&p.items;mGoods=[10,11,12,13,16,17].filter(k=>!OFF.inclu
 addEventListener('pfwin',e=>db.rpc('announce_win',{prize:e.detail}));
 db.channel('events').on('postgres_changes',{event:'INSERT',schema:'public',table:'events'},m=>{const f=run[m.new.kind];if(f){f(m.new.payload||{});save();draw()}}).subscribe();
 async function fire(kind,payload={}){const{error}=await db.from('events').insert({kind,payload});say(error?'Failed: '+error.message:'Sent to all players.')}
+function clearInv(){if(!admin)return;ask('Clear your inventory? All fruit, seeds and tools are removed. This cannot be undone.',null,[['Yes, clear',()=>{if(!admin)return;
+S.basket={};for(const k in S.bag)S.bag[k]=0;S.tools={};S.rods=0;if(S.vs){delete S.vs[8];delete S.vs[9]}
+S.hot=S.hot.map(()=>'');S.cnt={};S.out=[];hand=null;tool='can';$('win').hidden=true;save();draw();hotbar();say('Admin: inventory cleared.')}]])}
 function getAll(){
 const size=Math.max(0,sizes.findIndex(v=>v[1]==1)),ids=[0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].filter(k=>!OFF.includes(k));
 ids.forEach(k=>{const key=k+':0:'+size;S.basket[key]=(S.basket[key]||0)+10;S.bag[k]=(S.bag[k]||0)+99;S.got[k]=Math.max(1,S.got[k]||0);S.un[k]=1});
 Object.keys(TOOLS).forEach(t=>{if(t!='can'&&t!='shovel')S.tools[t]=NEW('t:'+t)&&!SHOPTOOLS.some(v=>v[0]==t)?99:1});
 S.coins=Math.max(S.coins,1e20);S.tk=Math.max(S.tk||0,100000);S.rods=99;S.vs={...S.vs,5:1,6:1,7:1,8:1,9:1};
-S.slots=SLOT_COST.length+1;for(let k=0;k<SELL.length;k++)if(!S.zoo.some(z=>z.k===k)&&S.zoo.length<PET_MAX)S.zoo.push({u:++S.uid,k});
+S.slots=4;S.zoo=S.zoo||[];for(let k=0;k<6;k++)if(!S.zoo.some(z=>z.k===k)&&S.zoo.length<12)S.zoo.push({u:++S.uid,k});
 S.open=36;S.hatchOpen=1;S.out=[];S.cnt={};$('win').hidden=true;save();draw();hotbar();say('Admin: everything added. Fruit, seeds, tools, pets, coins and tokens.')}
 function form(title,fields,send){const b=make('div');b.style.cssText=css+';top:22vh;display:grid;gap:8px';b.append(make('div',title),...fields);
 for(const i of fields){i.style.cssText='font:16px monospace;padding:8px;min-width:0;user-select:text;-webkit-user-select:text';i.onkeydown=i.onkeyup=e=>e.stopPropagation()}
@@ -1464,9 +1474,9 @@ const groups=[
 ['Shop',[['🛒 Restock all',()=>fire('restock')],['📦 Fill everything',()=>fire('restock',{full:true})],['🥕 Pick seeds',pickSeeds],['🧰 Pick tools',pickTools]]],
 ['Weather',[['🌦️ Set weather',pickWeather],['🌪️ All mutations',()=>fire('mega')],['🧹 Remove Electrified',()=>fire('unzap')]]],
 ['Farms',[['⏩ Ripen all',()=>fire('ripen')],['💦 Growth boost',()=>fire('boost')],['🌟 All Golden',()=>fire('golden')],['🌈 All Rainbow',()=>fire('rainbow')]]],
-['Gifts',[['🌱 Seeds',giftSeeds],['🪙 Coins',giftCoins],['🎁 Tools',()=>picker('Gift which tools?',toolList(),'gifttools')],['💰 Coin rain',()=>fire('coins',{n:100000})],['🌸 Free Sakura',()=>fire('seeds',{k:13,n:5})]]],
+['Gifts',[['🌱 Seeds',giftSeeds],['🪙 Coins',giftCoins],['🎁 Tools',()=>picker('Gift which tools?',[...toolList(),['rod','Lightning Rod'],['zoom','Zoom lens'],['finder',TOOLS.finder[0]]],'gifttools')],['💰 Coin rain',()=>fire('coins',{n:100000})],['🌸 Free Sakura',()=>fire('seeds',{k:13,n:5})]]],
 ['Events',[['📢 Announce',announce],['🧳 Merchant',pickMerchant]]],
-['Just me',[['🛠️ Get all',getAll]]]];
+['Just me',[['🛠️ Get all',getAll],['🗑️ Clear my inventory',clearInv]]]];
 function panel(){$('win').hidden=true;const b=make('div');b.style.cssText=css+';top:5vh;max-height:88vh;overflow-y:auto;display:grid;gap:6px';b.append(make('div','👑 Admin panel'));
 for(const[title,list]of groups){const h=make('div',title),g=make('div');h.style.cssText='text-align:left;margin-top:6px';g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px';list.forEach(([t,f])=>g.append(make('button',t,()=>{b.remove();f()})));b.append(h,g)}
 b.append(make('button','Close',()=>b.remove()));document.body.append(b)}
