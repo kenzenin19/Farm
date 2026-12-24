@@ -320,13 +320,13 @@ for(const[k,fruits,back]of[[1,2,1.3],[3,2,1.2],[7,2,1.2],[8,1.5,1.2],[9,1,1.2],[
 for(const[k,coin]of[[0,3],[6,40],[2,600],[5,1500000],[14,15000000000],[15,500000000000],[11,20000000000000],[16,50000000000000],[17,1000000000000000]])crops[k][2]=coin;
 if(!S.un){S.un={0:1};crops.forEach((c,k)=>{if(S.bag[k]||S.got[k])S.un[k]=1})}
 // traveling merchant: arrives after 10 minutes, then every 20 minutes, and stays 90 seconds
-let mAt=(Math.floor(Date.now()/3e5)+1)*3e5,mGoods=[],mLeft={},mWill=true;
+let mAt=(Math.floor(Date.now()/9e5)+1)*9e5,mGoods=[],mLeft={},mWill=true;
 const mBtn=document.createElement('button');mBtn.textContent='🧳 Merchant';mBtn.hidden=true;
 mBtn.style.cssText='position:fixed;left:8px;top:calc(190px + env(safe-area-inset-top,0px));z-index:5;padding:10px 12px;border:3px solid #3b2230;border-radius:14px;background:#ffd257;color:#3b2230;font:bold 14px monospace';
 const mOpen=()=>ask(mGoods.length?'Traveling merchant':'Traveling merchant: nothing in stock this visit',null,mGoods.map(k=>[crops[k][0]+' seed: '+cost(k)+' coins, '+mLeft[k]+' left',()=>{if(!mGoods.includes(k))return say('The merchant has left.');if(S.coins<cost(k))return say('Not enough coins.');S.coins-=cost(k);S.bag[k]++;S.un[k]=1;seed=k;mLeft[k]--;if(!mLeft[k])mGoods=mGoods.filter(v=>v!=k);mBtn.hidden=!mGoods.length;say('Bought 1 '+crops[k][0]+' seed.');save();draw()},D[k]]),'Leave');
 mBtn.onclick=mOpen;
 let mLeave;
-const mSpawn=()=>{mAt=(Math.floor(Date.now()/3e5)+1)*3e5;mGoods=[[10,.05],[11,.03],[12,.013],[13,.008],[16,.01],[17,.006]].filter(([,o])=>Math.random()<o).map(([k])=>k).filter(k=>!OFF.includes(k));if(!mGoods.length)mGoods=[10+Math.floor(Math.random()*3)];mGoods.forEach(k=>mLeft[k]=1+Math.floor(Math.random()*5));mBtn.hidden=false;say('The traveling merchant is by the seed stall!');clearTimeout(mLeave);mLeave=setTimeout(()=>{mGoods=[];mBtn.hidden=true},90000)};
+const mSpawn=()=>{mAt=(Math.floor(Date.now()/9e5)+1)*9e5;mGoods=[[10,.05],[11,.03],[12,.013],[13,.008],[16,.01],[17,.006]].filter(([,o])=>Math.random()<o).map(([k])=>k).filter(k=>!OFF.includes(k));if(!mGoods.length)mGoods=[10+Math.floor(Math.random()*3)];mGoods.forEach(k=>mLeft[k]=1+Math.floor(Math.random()*5));mBtn.hidden=false;say('The traveling merchant is by the seed stall!');clearTimeout(mLeave);mLeave=setTimeout(()=>{mGoods=[];mBtn.hidden=true},300000)};
 setTimeout(()=>{const c=document.createElement('div');c.id='mchip';c.hidden=true;document.body.append(c);setInterval(()=>{if(Date.now()>=mAt)mSpawn();const left=Math.ceil((mAt-Date.now())/1000);c.hidden=!(mWill&&mBtn.hidden&&left<=480);if(!c.hidden)c.textContent='🧳 Merchant in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')},250)});
 
 const roll=(f=1)=>{const x=Math.random(),b=({Sunny:1.15,Rain:1.1,Fog:1.25,Storm:1.33}[sky()]||1)*(1+(window.PF?PF[1]:0));let a=0;for(const[m,c]of[[2,.014],[5,.023],[4,.04],[3,.06],[1,.12]]){a+=c*b*f;if(x<a)return m}return 0};
@@ -351,7 +351,7 @@ const say=t=>{const e=$('msg');e.dataset.tone=/not enough|sold out|costs|you nee
 // soil prices: cheap early (plots 7-14), bigger jumps mid (15-25), biggest late (26-36)
 const SOIL=[40,60,90,130,180,250,350,500,900,1600,3000,5000,9000,16000,30000,50000,90000,160000,300000,750000,2000000,5000000,12000000,30000000,75000000,200000000,500000000,1200000000,3000000000,7500000000];
 const cost=k=>k==0&&S.coins<crops[0][3]&&!S.bag.some(v=>v)&&!S.plots.some(v=>v)&&!worth()?0:crops[k][3]+(S.un[k]?0:UNL[k]||0);
-const short=n=>{const u=['','K','M','B','T','Q'];let i=0;while(Math.abs(n)>=999.5&&i<5){n/=1000;i++}return +n.toPrecision(3)+u[i]};
+const short=n=>{const u=' k m b t q qi sx sp oc no dc udc ddc tdc qadc qidc sxdc spdc ocdc nodc vg uvg dvg tvg qavg qivg sxvg spvg ocvg novg tg utg dtg ttg qatg qitg sxtg sptg octg notg qg uqg dqg tqg qaqg qiqg sxqg spqg ocqg noqg qig uqig dqig tqig qaqig qiqig sxqig spqig ocqig noqig sxg usxg dsxg tsxg qasxg qisxg sxsxg spsxg ocsxg nosxg spg uspg dspg tspg qaspg qispg sxspg spspg ocspg nospg ocg uocg docg tocg qaocg qiocg sxocg spocg ococg noocg nog unog dnog tnog qanog qinog sxnog spnog ocnog nonog ce'.split(' ');if(Math.abs(n)>=1e306)return'mx';let i=0;while(Math.abs(n)>=999.5&&i<u.length-1){n/=1000;i++}return +n.toPrecision(3)+u[i]};
 // every number of 1,000 or more shows as K, M, B, T or Q, on the page and on the map
 const pretty=t=>String(t).replace(/\d{4,}(\.\d+)?/g,n=>short(+n));
 const fix=n=>{if(n.nodeType==3){if(/^(SCRIPT|STYLE)$/.test(n.parentNode?.nodeName))return;const t=pretty(n.data);if(t!==n.data)n.data=t}else if(!/^(SCRIPT|STYLE)$/.test(n.nodeName))n.childNodes.forEach(fix)};
@@ -1324,7 +1324,7 @@ abuse:p=>{const sec=Math.min(180,Math.max(10,p.seconds||60));
 if(p.type=='speed')AB.fast=Date.now()+sec*1000;else if(p.type=='disco')AB.disco=Date.now()+sec*1000;else if(AB_NAME[p.type])AB.start(p.type,sec,Math.min(100000,Math.max(1,p.value||500)));else return;
 banner('⚡ ADMIN ABUSE: '+(AB_NAME[p.type]||(p.type=='speed'?'Super speed':'Disco party'))+'!'+(AB_NAME[p.type]?' Run and collect!':''),window.AB_BANNER)},
 stopabuse:()=>{AB.stop();banner('🛑 Admin abuse is over')},
-merchant:p=>{const it=p&&p.items;mGoods=[10,11,12,13,16,17].filter(k=>!OFF.includes(k)&&(!it||it[k]>0));mGoods.forEach(k=>mLeft[k]=it?it[k]:3);mBtn.hidden=false;clearTimeout(mLeave);mLeave=setTimeout(()=>{mGoods=[];mBtn.hidden=true},90000);banner('🧳 The merchant has everything!')}};
+merchant:p=>{const it=p&&p.items;mGoods=[10,11,12,13,16,17].filter(k=>!OFF.includes(k)&&(!it||it[k]>0));mGoods.forEach(k=>mLeft[k]=it?it[k]:3);mBtn.hidden=false;clearTimeout(mLeave);mLeave=setTimeout(()=>{mGoods=[];mBtn.hidden=true},300000);banner('🧳 The merchant has everything!')}};
 db.channel('events').on('postgres_changes',{event:'INSERT',schema:'public',table:'events'},m=>{const f=run[m.new.kind];if(f){f(m.new.payload||{});save();draw()}}).subscribe();
 async function fire(kind,payload={}){const{error}=await db.from('events').insert({kind,payload});say(error?'Failed: '+error.message:'Sent to all players.')}
 function getAll(){
